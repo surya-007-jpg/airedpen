@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Red Pen — English Grammar Tutor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Space+Grotesk:wght@500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.cdnfonts.com/css/butler" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* Things Tailwind utilities can't express directly: the ruled-paper
+     background pattern, the print stylesheet, and touch-target sizing. */
+  body { font-family: 'Source Serif 4', serif; }
+  .ruled-bg {
+    background-image: repeating-linear-gradient(to bottom, transparent, transparent 31px, rgba(59,91,169,0.13) 32px);
+    background-position: 0 6px;
+  }
+  textarea { -webkit-tap-highlight-color: transparent; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  @media print {
+    .no-print { display: none !important; }
+    .print-only { display: block !important; padding: 32px; color: #1F2430; }
+    .print-only table { font-size: 12px; border-collapse: collapse; width: 100%; }
+    .print-only td, .print-only th { padding: 4px 6px; border-bottom: 1px solid #E4E0D4; text-align: left; }
+  }
+</style>
+</head>
+<body class="min-h-screen w-full bg-[#F7F5EF] text-[#232323]">
+  <div class="app">
+    <!-- Header -->
+    <header class="no-print px-5 pt-8 pb-6 border-b-2 border-[#1F2430]">
+      <div class="max-w-2xl mx-auto flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl sm:text-3xl tracking-tight font-['Space_Grotesk'] font-bold text-[#1F2430]">Red Pen</h1>
+          <p class="text-sm mt-1 text-[#6B6558]">Your English grammar tutor</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div id="streak-badge" class="hidden text-right px-3 py-1.5 rounded-full bg-[#EAF3EF] border border-[#2E7D6B]/20">
+            <span id="streak-count" class="text-lg font-semibold text-[#2E7D6B] font-['Space_Grotesk']">0</span>
+            <span class="text-xs block text-[#4C7A6C]">clean in a row</span>
+          </div>
+          <div class="flex rounded-lg overflow-hidden border border-[#1F2430]">
+            <button id="tab-practice" aria-label="Practice" class="w-11 h-11 flex items-center justify-center bg-[#1F2430] text-white">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+            <button id="tab-talk" aria-label="Talk" class="w-11 h-11 flex items-center justify-center bg-white text-[#1F2430] border-l border-r border-[#1F2430]">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </button>
+            <button id="tab-game" aria-label="Game" class="w-11 h-11 flex items-center justify-center bg-white text-[#1F2430] border-r border-[#1F2430]">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-1.5l-1.2-2h-6.6l-1.2 2H6a2 2 0 0 1-2-2Z"/><path d="M8 10v3M6.5 11.5h3"/><circle cx="16" cy="10.5" r=".8" fill="currentColor" stroke="none"/><circle cx="18" cy="12.5" r=".8" fill="currentColor" stroke="none"/></svg>
+            </button>
+            <button id="tab-progress" aria-label="Progress" class="w-11 h-11 flex items-center justify-center bg-white text-[#1F2430]">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 17 9 11 13 15 21 6"/><polyline points="14 6 21 6 21 13"/></svg>
+            </button>
+          </div>
+          <button id="settings-btn" aria-label="API key settings" class="w-11 h-11 flex items-center justify-center rounded-lg border border-[#1F2430] bg-white text-[#1F2430]">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- API KEY MODAL -->
+    <div id="key-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-5">
+      <div class="bg-white rounded-lg p-5 max-w-sm w-full border border-[#E4E0D4] max-h-[85vh] overflow-y-auto">
+        <h2 class="font-['Space_Grotesk'] font-bold text-lg text-[#1F2430] mb-1">Groq API Key</h2>
+
+        <div id="key-modal-note" class="hidden rounded-lg p-3 mb-3 text-sm bg-[#FBEAE8] text-[#C0392B]">
+          Red Pen needs a free Groq API key before it can check your English or chat with you. Get one below, then paste it in the box and tap Save.
+        </div>
+
+        <p class="text-sm text-[#6B6558] mb-2">Red Pen needs your own free Groq key to talk to the AI — it's saved only on this device, never sent anywhere else.</p>
+        <ol class="text-sm text-[#4A4640] mb-3 pl-5 list-decimal space-y-1">
+          <li>Go to <span class="font-medium">console.groq.com</span> and sign up or log in (free).</li>
+          <li>In the left sidebar, click <span class="font-medium">API Keys</span>.</li>
+          <li>Click <span class="font-medium">Create API Key</span>, name it anything, and copy the key — it starts with <span class="font-medium">gsk_</span>.</li>
+          <li>Paste it into the box below and tap <span class="font-medium">Save</span>.</li>
+        </ol>
+        <input id="key-input" type="password" placeholder="gsk_..." class="w-full border border-[#E4E0D4] rounded-lg px-3 py-2.5 text-sm outline-none mb-3" />
+        <div class="flex gap-2">
+          <button id="key-save-btn" class="flex-1 px-4 py-2.5 rounded-lg font-semibold text-white bg-[#1F2430] font-['Space_Grotesk']">Save</button>
+          <button id="key-clear-btn" class="px-4 py-2.5 rounded-lg font-semibold text-[#C0392B] border border-[#C0392B] font-['Space_Grotesk']">Clear</button>
+          <button id="key-close-btn" class="px-4 py-2.5 rounded-lg font-medium text-[#6B6558] border border-[#E4E0D4] font-['Space_Grotesk']">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="no-print max-w-2xl mx-auto px-5 py-6 pb-16">
+      <!-- INPUT VIEW -->
+      <section id="view-input">
+        <div class="mb-4">
+          <span class="block text-sm mb-2 text-[#6B6558] font-['Space_Grotesk']">Level</span>
+          <div id="difficulty-grid" class="grid grid-cols-3 rounded-lg overflow-hidden border border-[#E4E0D4]">
+            <button class="difficulty-btn py-3 px-2 text-sm font-medium font-['Space_Grotesk'] bg-[#1F2430] text-white" data-level="beginner">Beginner</button>
+            <button class="difficulty-btn py-3 px-2 text-sm font-medium font-['Space_Grotesk'] bg-white text-[#3A3A3A]" data-level="intermediate">Intermediate</button>
+            <button class="difficulty-btn py-3 px-2 text-sm font-medium font-['Space_Grotesk'] bg-white text-[#3A3A3A]" data-level="advanced">Advanced</button>
+          </div>
+          <p id="difficulty-note" class="text-xs mt-1.5 text-[#8B8577]">Only the clearest mistakes, simple explanations</p>
+        </div>
+
+        <label class="block text-sm mb-2 text-[#6B6558] font-['Space_Grotesk']">Write or speak a sentence, or a whole paragraph</label>
+        <div class="ruled-bg relative rounded-lg shadow-sm p-4 bg-white border border-[#E4E0D4]">
+          <textarea id="input-text" rows="7" placeholder="e.g. I am going to market yesterday for buy vegetables." class="w-full bg-transparent outline-none resize-none text-lg leading-8 pr-14 text-[#232323]"></textarea>
+          <button id="mic-btn" aria-label="Start voice input" class="absolute bottom-3 right-3 w-12 h-12 rounded-full flex items-center justify-center bg-[#1F2430]">
+            <svg id="mic-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <svg id="stop-icon" width="16" height="16" viewBox="0 0 24 24" fill="#fff" class="hidden"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+        <p id="listening-text" class="hidden text-sm mt-2 text-[#C0392B]">Listening… speak now, then tap the square to stop.</p>
+        <p id="unsupported-text" class="hidden text-xs mt-2 text-[#8B8577]">Voice input isn't supported in this browser — typing works fine.</p>
+        <p id="voice-error-text" class="hidden text-sm mt-2 text-[#C0392B]"></p>
+        <p id="check-error-text" class="hidden text-sm mt-3 text-[#C0392B]"></p>
+
+        <button id="check-btn" disabled class="mt-4 w-full sm:w-auto px-6 py-3.5 rounded-lg font-semibold text-white bg-[#1F2430] disabled:opacity-40 font-['Space_Grotesk']">
+          Check my English
+        </button>
+
+        <div id="recent-wrap" class="hidden mt-10">
+          <h2 class="text-sm mb-3 text-[#6B6558] font-['Space_Grotesk']">Recent checks</h2>
+          <div id="recent-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- RESULT VIEW -->
+      <section id="view-result" class="hidden">
+        <div id="diff-box" class="ruled-bg rounded-lg shadow-sm p-4 mb-5 text-lg leading-9 bg-white border border-[#E4E0D4]"></div>
+        <p id="encouragement" class="text-base mb-6 px-1 text-[#3B5BA9] font-['Caveat'] text-2xl"></p>
+        <div id="mistakes-wrap" class="hidden mb-8">
+          <h2 class="text-sm mb-3 text-[#6B6558] font-['Space_Grotesk']">Teacher's notes</h2>
+          <div id="mistake-groups" class="space-y-5"></div>
+        </div>
+        <div id="clean-box" class="hidden rounded-lg p-5 mb-8 text-center bg-[#EAF3EF] border border-[#2E7D6B]/20">
+          <p class="text-[#2E7D6B] font-semibold font-['Space_Grotesk']">No mistakes found. Well done!</p>
+        </div>
+        <button id="tryagain-btn" class="w-full sm:w-auto px-6 py-3.5 rounded-lg font-semibold text-white bg-[#1F2430] font-['Space_Grotesk']">
+          Try another sentence
+        </button>
+      </section>
+
+      <!-- TALK VIEW (AI conversation mode) -->
+      <section id="view-talk" class="hidden">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <span class="text-sm text-[#6B6558] font-['Space_Grotesk']">Chatting at: <strong id="talk-level-label" class="text-[#1F2430]">Beginner</strong> level</span>
+          <div class="flex items-center gap-3">
+            <span id="talk-points" class="text-sm font-semibold text-[#1F2430] font-['Space_Grotesk']">0 / 3000 pts</span>
+            <div id="talk-stars" class="flex gap-0.5"></div>
+          </div>
+        </div>
+        <p class="text-xs text-[#8B8577] -mt-2 mb-3">Change your level on the Practice tab — Talk uses the same setting. Earn points for mistake-free messages.</p>
+
+        <div id="chat-messages" class="hidden space-y-4 mb-4 min-h-[200px] max-h-[55vh] overflow-y-auto rounded-lg p-4 bg-white border border-[#E4E0D4]"></div>
+        <div id="chat-empty" class="rounded-lg p-6 text-center bg-white border border-[#E4E0D4] mb-4">
+          <p class="text-[#6B6558]">Say hello to start a conversation. Red Pen will chat back naturally and gently note any mistakes.</p>
+        </div>
+
+        <div class="ruled-bg relative rounded-lg shadow-sm p-3 bg-white border border-[#E4E0D4]">
+          <textarea id="chat-input" rows="2" placeholder="Type or speak your reply…" class="w-full bg-transparent outline-none resize-none text-lg leading-8 pr-14 text-[#232323]"></textarea>
+          <button id="chat-mic-btn" aria-label="Start voice input" class="absolute bottom-3 right-3 w-12 h-12 rounded-full flex items-center justify-center bg-[#1F2430]">
+            <svg id="chat-mic-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <svg id="chat-stop-icon" width="16" height="16" viewBox="0 0 24 24" fill="#fff" class="hidden"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+          </button>
+        </div>
+        <p id="chat-listening-text" class="hidden text-sm mt-2 text-[#C0392B]">Listening… speak now, then tap the square to stop.</p>
+
+        <div class="flex items-center justify-between mt-3 flex-wrap gap-3">
+          <label class="flex items-center gap-2 text-sm text-[#6B6558] font-['Space_Grotesk']">
+            <input id="speak-toggle" type="checkbox" checked class="w-4 h-4" />
+            Speak replies aloud
+          </label>
+          <button id="chat-send-btn" disabled class="px-6 py-3 rounded-lg font-semibold text-white bg-[#1F2430] disabled:opacity-40 font-['Space_Grotesk']">
+            Send
+          </button>
+        </div>
+        <p id="chat-error-text" class="hidden text-sm mt-3 text-[#C0392B]"></p>
+      </section>
+
+      <!-- GAME VIEW (real-life conversation game, mic only) -->
+      <section id="view-game" class="hidden">
+        <div class="flex items-center justify-between mb-1 flex-wrap gap-2">
+          <span class="text-sm text-[#6B6558] font-['Space_Grotesk']">Game</span>
+          <div class="flex items-center gap-3">
+            <span id="game-points" class="text-sm font-semibold text-[#1F2430] font-['Space_Grotesk']">0 / 3000 pts</span>
+            <div id="game-stars" class="flex gap-0.5"></div>
+          </div>
+        </div>
+
+        <!-- LEVELS GRID -->
+        <div id="game-levels">
+          <p class="text-sm text-[#6B6558] mb-4">Pick a level. Each one is mic-only — speak your replies out loud, just like a real conversation.</p>
+          <div id="game-level-grid" class="grid grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- SCENARIO LIST FOR A LEVEL -->
+        <div id="game-map" class="hidden">
+          <button id="game-map-back-btn" class="text-sm text-[#6B6558] mb-3 font-['Space_Grotesk']">← Back to levels</button>
+          <p id="game-map-heading" class="text-sm text-[#6B6558] mb-4"></p>
+          <div id="game-tile-grid" class="grid grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- SCENARIO INTRO -->
+        <div id="game-intro" class="hidden">
+          <button id="game-intro-back-btn" class="text-sm text-[#6B6558] mb-3 font-['Space_Grotesk']">← Back to scenarios</button>
+          <div class="rounded-lg p-6 bg-white border border-[#E4E0D4] text-center">
+            <div id="game-intro-emoji" class="text-4xl mb-3"></div>
+            <h3 id="game-intro-title" class="font-['Space_Grotesk'] font-bold text-lg text-[#1F2430] mb-2"></h3>
+            <p id="game-intro-desc" class="text-sm text-[#6B6558] mb-5"></p>
+            <button id="game-start-btn" class="px-6 py-3 rounded-lg font-semibold text-white bg-[#1F2430] font-['Space_Grotesk']">Start Conversation</button>
+          </div>
+        </div>
+
+        <!-- ACTIVE SCENARIO -->
+        <div id="game-active" class="hidden">
+          <div class="flex items-center justify-between mb-3">
+            <p class="text-sm font-semibold text-[#1F2430] font-['Space_Grotesk']"><span id="game-scenario-emoji"></span> <span id="game-scenario-title"></span></p>
+            <button id="game-end-btn" class="text-sm text-[#C0392B] font-medium">End</button>
+          </div>
+          <div id="game-scene" class="relative rounded-lg mb-4 min-h-[58vh] overflow-hidden">
+            <div id="game-scene-art" class="absolute inset-0"></div>
+            <div id="game-messages" class="relative z-10 space-y-4 min-h-[280px] max-h-[58vh] overflow-y-auto rounded-lg p-3 m-2 bg-white/45"></div>
+          </div>
+
+          <div class="flex flex-col items-center py-2">
+            <button id="game-mic-btn" aria-label="Tap to speak" class="w-20 h-20 rounded-full flex items-center justify-center bg-[#1F2430] shadow-md">
+              <svg id="game-mic-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              <svg id="game-stop-icon" width="24" height="24" viewBox="0 0 24 24" fill="#fff" class="hidden"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+            <p id="game-listening-text" class="hidden text-sm mt-3 text-[#C0392B]">Listening… speak now.</p>
+            <p id="game-hint-text" class="text-sm mt-3 text-[#8B8577]">Tap the mic and speak your reply</p>
+          </div>
+
+          <label class="flex items-center justify-center gap-2 text-sm text-[#6B6558] font-['Space_Grotesk']">
+            <input id="game-speak-toggle" type="checkbox" checked class="w-4 h-4" />
+            Speak replies aloud
+          </label>
+          <p id="game-error-text" class="hidden text-sm mt-3 text-[#C0392B] text-center"></p>
+        </div>
+
+        <!-- LEVEL SUMMARY -->
+        <div id="game-summary" class="hidden text-center">
+          <div class="rounded-lg p-6 bg-white border border-[#E4E0D4]">
+            <p class="text-3xl mb-2">🎉</p>
+            <h3 class="font-['Space_Grotesk'] font-bold text-lg text-[#1F2430] mb-1">Scenario Complete!</h3>
+            <p id="game-summary-scenario" class="text-sm text-[#6B6558] mb-4"></p>
+            <p id="game-summary-points" class="text-2xl font-bold text-[#1F2430] font-['Space_Grotesk'] mb-2"></p>
+            <div id="game-summary-stars" class="flex justify-center gap-1 mb-6"></div>
+            <button id="game-summary-back-btn" class="px-6 py-3 rounded-lg font-semibold text-white bg-[#1F2430] font-['Space_Grotesk']">Back to Scenarios</button>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- PROGRESS VIEW -->
+      <section id="view-progress" class="hidden">
+        <div id="progress-empty" class="hidden rounded-lg p-6 text-center bg-white border border-[#E4E0D4]">
+          <p class="text-[#6B6558]">No checks yet. Go to Practice and check a sentence to start building your progress history.</p>
+        </div>
+
+        <div id="progress-content" class="hidden">
+          <div class="flex gap-2 mb-5 flex-wrap">
+            <button id="download-btn" class="flex items-center gap-1.5 px-3 py-2.5 rounded-lg text-sm font-medium bg-white border border-[#1F2430] text-[#1F2430] font-['Space_Grotesk']">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download report (.txt)
+            </button>
+            <button id="print-btn" class="flex items-center gap-1.5 px-3 py-2.5 rounded-lg text-sm font-medium bg-white border border-[#1F2430] text-[#1F2430] font-['Space_Grotesk']">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              Print / Save as PDF
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="rounded-lg p-3 text-center bg-white border border-[#E4E0D4]">
+              <p id="stat-total" class="text-2xl font-semibold text-[#1F2430] font-['Space_Grotesk']">0</p>
+              <p class="text-xs text-[#8B8577]">total checks</p>
+            </div>
+            <div class="rounded-lg p-3 text-center bg-white border border-[#E4E0D4]">
+              <p id="stat-clean" class="text-2xl font-semibold text-[#2E7D6B] font-['Space_Grotesk']">0%</p>
+              <p class="text-xs text-[#8B8577]">clean rate</p>
+            </div>
+            <div class="rounded-lg p-3 text-center bg-white border border-[#E4E0D4]">
+              <p id="stat-streak" class="text-2xl font-semibold text-[#C0392B] font-['Space_Grotesk']">0</p>
+              <p class="text-xs text-[#8B8577]">current streak</p>
+            </div>
+          </div>
+
+          <h2 class="text-sm mb-2 text-[#6B6558] font-['Space_Grotesk']">Mistakes per check</h2>
+          <div class="rounded-lg p-3 mb-6 bg-white border border-[#E4E0D4]">
+            <svg id="line-chart" width="100%" height="180" viewBox="0 0 400 180" preserveAspectRatio="none"></svg>
+          </div>
+
+          <h2 class="text-sm mb-2 text-[#6B6558] font-['Space_Grotesk']">Your weak spots</h2>
+          <div id="weak-spots-empty" class="hidden rounded-lg p-5 text-center bg-[#EAF3EF] border border-[#2E7D6B]/20">
+            <p class="text-[#2E7D6B] font-semibold font-['Space_Grotesk']">No recurring mistake types yet. Keep it up!</p>
+          </div>
+          <div id="weak-spots-chart" class="rounded-lg p-3 bg-white border border-[#E4E0D4] space-y-2.5"></div>
+
+          <p class="text-xs mt-3 text-[#8B8577]">Saved on this device across sessions — practice regularly to watch these numbers improve.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="no-print text-center pb-6">
+      <p style="font-family: 'Butler', serif;" class="text-sm tracking-wide text-[#8B8577]">build by surya prathap</p>
+    </footer>
+
+    <!-- PRINTABLE REPORT -->
+    <div id="print-report" class="print-only hidden"></div>
+  </div>
+
+<script>
+  // ---------- Constants ----------
+  const DIFFICULTIES = {
+    beginner: "Only the clearest mistakes, simple explanations",
+    intermediate: "Grammar, word choice, and prepositions",
+    advanced: "Also flags awkward phrasing and unnatural word order",
+  };
+
+  const CATEGORIES = ["tense","subject-verb agreement","article","preposition","word choice","spelling","word order","plural/singular","punctuation","other"];
+
+  const CATEGORY_COLORS = {
+    "tense": "#C0392B", "subject-verb agreement": "#3B5BA9", "article": "#2E7D6B",
+    "preposition": "#B8863B", "word choice": "#7A5EA8", "spelling": "#4A90A4",
+    "word order": "#A65D57", "plural/singular": "#5E8C61", "punctuation": "#8B8577", "other": "#6B6558",
+  };
+
+  const HISTORY_STORAGE_KEY = "grammar-tutor-history";
+  const TALK_SCORE_STORAGE_KEY = "grammar-tutor-talk-score";
+  const TALK_MAX_POINTS = 3000;
+  const TALK_MAX_STARS = 5;
+  const TALK_POINTS_PER_STAR = TALK_MAX_POINTS / TALK_MAX_STARS; // 600
+  const TALK_POINTS_PER_MESSAGE = 50;
+  const GAME_PROGRESS_STORAGE_KEY = "grammar-tutor-game-progress";
+  const GAME_TOTAL_TURNS = 5; // student turns per scenario before it auto-ends
+  // Six sky-color stages that shift one by one as the conversation moves
+  // along — a gentle sunrise-to-evening progression. Used as a fallback if
+  // a scenario doesn't define its own.
+  const GAME_SKY_FALLBACK = [
+    ["#FDF6E3", "#FBEEDC"],
+    ["#FCEFD9", "#FAD9A8"],
+    ["#FAD9A8", "#F3B77E"],
+    ["#F3B77E", "#E68A6C"],
+    ["#E68A6C", "#C4708A"],
+    ["#C4708A", "#6B5B95"],
+  ];
+
+  // ---------- State ----------
+  let state = {
+    difficulty: "beginner",
+    loading: false,
+    result: null,
+    history: [],
+    streak: 0,
+    view: "input",
+    progressHistory: [],
+    isListening: false,
+    speechSupported: true,
+    chatLoading: false,
+    talkPoints: 0,
+    game: { screen: "levels", currentLevelId: null, scenarioId: null, messages: [], loading: false, turnCount: 0, cleanCount: 0, lastSummary: null },
+    gameProgress: {},
+  };
+
+  let recognition = null;
+  let chatMessages = []; // { role: "user" | "assistant", text, correction? }
+  const el = (id) => document.getElementById(id);
+
+  const GROQ_KEY_STORAGE = "groq-api-key";
+
+  function getGroqKey() {
+    return localStorage.getItem(GROQ_KEY_STORAGE) || "";
+  }
+
+  // Calls Groq's free API directly from the browser. The key is stored only
+  // in this device's localStorage and sent straight to Groq — never to any
+  // server of ours. This is safe specifically because it's a free-tier key:
+  // worst case if it leaked is someone else using your daily quota, not a bill.
+  function callGroqChat(messages, maxTokens) {
+    const key = getGroqKey();
+    if (!key) {
+      return Promise.reject(new Error("NO_KEY"));
+    }
+    return fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + key,
+      },
+      body: JSON.stringify({
+        model: "llama-3.3-70b-versatile",
+        temperature: 0.4,
+        max_tokens: maxTokens || 2000,
+        messages,
+      }),
+    }).then(async (r) => {
+      const data = await r.json();
+      if (!r.ok) {
+        const msg = (data && data.error && data.error.message) || `Request failed (${r.status})`;
+        throw new Error(msg);
+      }
+      return data;
+    });
+  }
+
+  function callGroq(prompt) {
+    return callGroqChat([{ role: "user", content: prompt }], 2000);
+  }
+
+  const DIFFICULTY_INSTRUCTIONS = {
+    beginner: "The student is a beginner. Only point out clear, basic mistakes: verb tense, subject-verb agreement, articles (a/an/the), plurals, and obvious spelling. Ignore minor stylistic issues. Keep explanations very short and simple, no grammar jargon.",
+    intermediate: "The student is at an intermediate level. Point out grammar mistakes, wrong prepositions, wrong word choice, and tense errors. Explanations should be clear and simple but can name the rule.",
+    advanced: "The student is advanced. In addition to grammar mistakes, point out awkward phrasing, unnatural word order, and places where a native speaker would phrase it more naturally. Explanations can use precise grammatical terms.",
+  };
+
+  function buildPrompt(text, difficulty) {
+    return `You are a patient, encouraging English grammar tutor for a student in India learning English.
+
+Difficulty level: ${difficulty}. ${DIFFICULTY_INSTRUCTIONS[difficulty]}
+
+The student wrote this passage (it may be one sentence or several):
+"""
+${text}
+"""
+
+Respond with ONLY valid JSON (no markdown fences, no preamble, no text outside the JSON). Use this exact shape:
+
+{
+  "hasMistakes": true or false,
+  "correctedText": "the fully corrected version of the whole passage",
+  "mistakes": [
+    {
+      "sentence": "the exact original sentence this mistake occurs in",
+      "original": "the exact wrong word or phrase",
+      "correction": "the exact corrected word or phrase",
+      "explanation": "one short, simple sentence explaining the rule",
+      "category": "exactly one of: ${CATEGORIES.join(", ")}"
+    }
+  ],
+  "encouragement": "one short, warm sentence of encouragement"
+}
+
+If there are no mistakes, set hasMistakes to false, correctedText to the original text, mistakes to an empty array, and give genuine encouragement.
+Keep the JSON compact. Do not include anything before or after the JSON object.`;
+  }
+
+  function parseJSON(raw) {
+    const cleaned = raw.replace(/```json|```/g, "").trim();
+    try {
+      return JSON.parse(cleaned);
+    } catch (e) {
+      // Model added stray text around the JSON (or skipped it) — try to
+      // pull out just the {...} object before giving up.
+      const match = cleaned.match(/\{[\s\S]*\}/);
+      if (match) {
+        try { return JSON.parse(match[0]); } catch (e2) { /* fall through */ }
+      }
+      throw new Error("PARSE_FAILED");
+    }
+  }
+
+  function buildChatSystemPrompt(difficulty) {
+    return `You are a warm, encouraging English conversation partner for a student in India who is practicing spoken English. Keep replies short and natural, 1 to 3 sentences, like a real back-and-forth conversation, and occasionally ask a light follow-up question to keep it going.
+
+Difficulty level: ${difficulty}. ${DIFFICULTY_INSTRUCTIONS[difficulty]}
+
+After the student's latest message, silently check just that message for mistakes matching the difficulty level above. Don't mention correctness in the reply itself — put any correction in the separate "correction" field.
+
+You must respond with ONLY a single valid JSON object — no markdown code fences, no preamble like "Here is the JSON", no text before or after it. Your entire response must start with { and end with }. Every value must be a single plain string — never offer two options separated by "or" inside a value (this breaks JSON). If more than one correction is reasonable, just pick the single best one. Example of the exact shape to use:
+{"reply": "That's great! What do you usually cook on weekends?", "hasCorrection": true, "correction": {"original": "I am cook dinner", "corrected": "I cook dinner", "note": "Use the simple present 'cook', not 'am cook'."}}
+If there's no mistake worth mentioning, use "hasCorrection": false and "correction": null. Remember: output the JSON object ONLY, with exactly one opening brace and one closing brace.`;
+  }
+
+  // ---------- Game mode: Level 1 scenarios ----------
+  const GAME_SCENARIOS = [
+    {
+      id: "introduce",
+      emoji: "👋",
+      title: "Introduce Yourself",
+      description: "Meet someone new at a community event and introduce yourself.",
+      role: "a friendly stranger named Asha meeting the student for the first time at a community event",
+      opener: "Hi there! I don't think we've met before — I'm Asha. What's your name?",
+      sky: [
+        ["#EAF6F0", "#D9F0E3"],
+        ["#D9F0E3", "#C7E8C4"],
+        ["#C7E8C4", "#F5E9C9"],
+        ["#F5E9C9", "#F7D9A0"],
+        ["#F7D9A0", "#F3B77E"],
+        ["#F3B77E", "#E68A6C"],
+      ],
+    },
+    {
+      id: "restaurant",
+      emoji: "🍽️",
+      title: "Order Food",
+      description: "You're at a restaurant. Order a meal and a drink from the waiter.",
+      role: "a friendly waiter taking the student's order at a casual restaurant",
+      opener: "Welcome! Here's the menu. What can I get started for you today?",
+      sky: [
+        ["#FFF7ED", "#FDE9D9"],
+        ["#FDE9D9", "#FBD3B5"],
+        ["#FBD3B5", "#F5B98C"],
+        ["#F5B98C", "#E8946A"],
+        ["#E8946A", "#C97155"],
+        ["#C97155", "#8B4A3D"],
+      ],
+    },
+    {
+      id: "directions",
+      emoji: "🗺️",
+      title: "Ask for Directions",
+      description: "You're lost in a new city. Ask a local for directions to the train station.",
+      role: "a helpful local the student stops on the street to ask for directions",
+      opener: "Hello! You look a little lost — can I help you find something?",
+      sky: [
+        ["#EAF2F8", "#D6E8F5"],
+        ["#D6E8F5", "#B9D9EC"],
+        ["#B9D9EC", "#9CC6DE"],
+        ["#9CC6DE", "#7AAFC9"],
+        ["#7AAFC9", "#5D8FAE"],
+        ["#5D8FAE", "#3F6B8A"],
+      ],
+    },
+    {
+      id: "shop",
+      emoji: "🛍️",
+      title: "Buy Something at a Shop",
+      description: "You're at a clothing shop looking to buy a jacket.",
+      role: "a friendly shopkeeper helping the student find and buy something in a clothing shop",
+      opener: "Hi, welcome in! Are you looking for anything in particular today?",
+      sky: [
+        ["#FDF3F8", "#FBE4EE"],
+        ["#FBE4EE", "#F6CBE0"],
+        ["#F6CBE0", "#EFB0D3"],
+        ["#EFB0D3", "#E093C4"],
+        ["#E093C4", "#C874AC"],
+        ["#C874AC", "#9C5990"],
+      ],
+    },
+  ];
+
+  const GAME_LEVELS = [
+    { id: "level1", num: 1, title: "Level 1", subtitle: "Easy", emoji: "🌱", locked: false, scenarios: GAME_SCENARIOS },
+    { id: "level2", num: 2, title: "Level 2", subtitle: "Medium", emoji: "🌿", locked: true, scenarios: [] },
+    { id: "level3", num: 3, title: "Level 3", subtitle: "Hard", emoji: "🌳", locked: true, scenarios: [] },
+  ];
+
+  // ---------- Game mode: illustrated SVG scenes (no external image files) ----------
+  const GAME_SUN_COLORS = ["#FFF3B0", "#FFE29A", "#FFC978", "#FFA95C", "#FF8B6B", "#E8735C"];
+
+  function sunPosition(stageIdx) {
+    const t = stageIdx / 5;
+    return { x: Math.round(40 + t * 320), y: Math.round(95 - Math.sin(t * Math.PI) * 55) };
+  }
+
+  function mixHex(a, b, t) {
+    const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+    const ar = (pa >> 16) & 255, ag = (pa >> 8) & 255, ab = pa & 255;
+    const br = (pb >> 16) & 255, bg = (pb >> 8) & 255, bb = pb & 255;
+    const r = Math.round(ar + (br - ar) * t), g = Math.round(ag + (bg - ag) * t), b2 = Math.round(ab + (bb - ab) * t);
+    return "#" + ((1 << 24) + (r << 16) + (g << 8) + b2).toString(16).slice(1);
+  }
+
+  function skyDefs(id, sky) {
+    const mid = mixHex(sky[0], sky[1], 0.5);
+    return `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${sky[0]}"/>
+      <stop offset="55%" stop-color="${mid}"/>
+      <stop offset="100%" stop-color="${sky[1]}"/>
+    </linearGradient>`;
+  }
+
+  // Shared bits used across scenes for a more dimensional, less flat look.
+  function shadowFilterDefs(id) {
+    return `<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="4"/></filter>`;
+  }
+  function groundShadow(cx, cy, rx, ry) {
+    return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#1F2430" opacity="0.18"/>`;
+  }
+  function clouds(seedX, y, opacity, scale) {
+    const s = scale || 1;
+    return `<g opacity="${opacity}" transform="translate(${seedX},${y}) scale(${s})">
+      <ellipse cx="0" cy="0" rx="26" ry="10" fill="#FFFFFF"/>
+      <ellipse cx="20" cy="-5" rx="18" ry="9" fill="#FFFFFF"/>
+      <ellipse cx="-18" cy="-3" rx="16" ry="8" fill="#FFFFFF"/>
+      <ellipse cx="4" cy="-9" rx="14" ry="8" fill="#FFFFFF"/>
+    </g>`;
+  }
+  function hillsSvg(fill, y, opacity) {
+    return `<path d="M-10,${y + 40} Q60,${y - 20} 140,${y + 10} T280,${y} T410,${y + 25} V240 H-10 Z" fill="${fill}" opacity="${opacity}"/>`;
+  }
+  // Soft radial vignette so edges recede a touch, giving the flat art more depth.
+  function vignette() {
+    return `<rect width="400" height="240" fill="url(#vignetteGrad)"/>`;
+  }
+  function vignetteDefs(id) {
+    return `<radialGradient id="${id}" cx="50%" cy="42%" r="75%">
+      <stop offset="60%" stop-color="#1F2430" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1F2430" stop-opacity="0.16"/>
+    </radialGradient>`;
+  }
+  function person(x, y, skin, shirt, headR) {
+    const hr = headR || 8;
+    return `
+      <ellipse cx="${x}" cy="${y + hr * 3.4}" rx="${hr * 1.6}" ry="${hr * 0.4}" fill="#1F2430" opacity="0.15"/>
+      <rect x="${x - hr * 0.35}" y="${y + hr * 1.9}" width="${hr * 0.32}" height="${hr * 1.5}" fill="${shirt}" opacity="0.9"/>
+      <rect x="${x + hr * 0.05}" y="${y + hr * 1.9}" width="${hr * 0.32}" height="${hr * 1.5}" fill="${shirt}" opacity="0.75"/>
+      <rect x="${x - hr * 0.9}" y="${y + hr * 0.7}" width="${hr * 1.8}" height="${hr * 1.5}" rx="${hr * 0.4}" fill="${shirt}"/>
+      <circle cx="${x}" cy="${y}" r="${hr}" fill="${skin}"/>
+    `;
+  }
+
+  function sceneIntroduce(sky, stageIdx) {
+    const sun = sunPosition(stageIdx);
+    const flags = ["#E68A6C", "#F3B77E", "#8FBF7F", "#7AAFC9", "#C4708A"];
+    let bunting = "";
+    for (let i = 0; i < 7; i++) {
+      const x = 20 + i * 55;
+      bunting += `<path d="M${x},18 L${x + 27},18 L${x + 13},40 Z" fill="${flags[i % flags.length]}" opacity="0.85"/>`;
+    }
+    let blades = "";
+    for (let i = 0; i < 30; i++) {
+      const bx = 10 + ((i * 37) % 380);
+      const by = 190 + ((i * 53) % 45);
+      blades += `<path d="M${bx},${by} q3,-10 0,-18" stroke="#5C9650" stroke-width="1.5" fill="none" opacity="0.35"/>`;
+    }
+    return `
+      <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+        <defs>
+          ${skyDefs("skyIntro", sky)}
+          <linearGradient id="grassIntro" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#A6D695"/><stop offset="100%" stop-color="#679B58"/></linearGradient>
+          <radialGradient id="canopyIntro" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#8FCC7D"/><stop offset="100%" stop-color="#548C48"/></radialGradient>
+          ${shadowFilterDefs("blurIntro")}
+          ${vignetteDefs("vgIntro")}
+        </defs>
+        <rect width="400" height="240" fill="url(#skyIntro)"/>
+        ${hillsSvg("#B7DCC1", 120, 0.45)}
+        ${hillsSvg("#9FCFAE", 135, 0.35)}
+        ${clouds(90, 42, 0.6)}${clouds(300, 28, 0.42, 1.2)}
+        <circle cx="${sun.x}" cy="${sun.y}" r="24" fill="${GAME_SUN_COLORS[stageIdx]}" opacity="0.45" filter="url(#blurIntro)"/>
+        <circle cx="${sun.x}" cy="${sun.y}" r="15" fill="${GAME_SUN_COLORS[stageIdx]}"/>
+        ${bunting}
+        <rect x="0" y="182" width="400" height="58" fill="url(#grassIntro)"/>
+        <rect x="0" y="177" width="400" height="8" fill="#7EAE6E"/>
+        ${blades}
+        ${groundShadow(53, 188, 27, 7)}
+        <rect x="47" y="140" width="11" height="48" fill="#8A6A4E"/>
+        <circle cx="46" cy="128" r="19" fill="url(#canopyIntro)"/>
+        <circle cx="62" cy="122" r="17" fill="url(#canopyIntro)"/>
+        <circle cx="53" cy="108" r="18" fill="url(#canopyIntro)"/>
+        ${groundShadow(330, 185, 34, 7)}
+        <rect x="300" y="177" width="55" height="8" fill="#8A6A4E"/>
+        <rect x="304" y="147" width="6" height="32" fill="#8A6A4E"/>
+        <rect x="345" y="147" width="6" height="32" fill="#8A6A4E"/>
+        <rect x="298" y="145" width="59" height="4" fill="#9C7A57"/>
+        ${person(150, 158, "#E6B893", "#3F6B8A")}
+        ${person(230, 161, "#C98A5E", "#C4708A")}
+        <rect width="400" height="240" fill="url(#vgIntro)"/>
+      </svg>`;
+  }
+
+  function sceneRestaurant(sky, stageIdx) {
+    const lampGlow = 0.35 + stageIdx * 0.1;
+    let grain = "";
+    for (let i = 0; i < 6; i++) grain += `<line x1="150" y1="${172 + i * 0.5}" x2="280" y2="${172 + i * 0.5}" stroke="#7A5A3D" stroke-width="0.6" opacity="0.25"/>`;
+    return `
+      <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+        <defs>
+          ${skyDefs("skyResto", sky)}
+          <linearGradient id="wallResto" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#F8EFE0"/><stop offset="100%" stop-color="#E6D2B3"/></linearGradient>
+          <linearGradient id="floorResto" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E2CBA8"/><stop offset="100%" stop-color="#BE9C74"/></linearGradient>
+          <radialGradient id="lampGlowResto" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#FFE9A8" stop-opacity="0.95"/><stop offset="100%" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+          ${vignetteDefs("vgResto")}
+        </defs>
+        <rect width="400" height="240" fill="url(#wallResto)"/>
+        <rect x="0" y="0" width="400" height="14" fill="#D8C3A0"/>
+        <rect x="20" y="24" width="118" height="98" rx="4" fill="url(#skyResto)" stroke="#B08D66" stroke-width="5"/>
+        <line x1="79" y1="24" x2="79" y2="122" stroke="#B08D66" stroke-width="3"/>
+        <line x1="20" y1="73" x2="138" y2="73" stroke="#B08D66" stroke-width="3"/>
+        <rect x="16" y="20" width="126" height="106" rx="6" fill="none" stroke="#8A6A4E" stroke-width="2" opacity="0.5"/>
+        <path d="M280,60 Q290,20 340,26 Q360,10 380,30 Q400,20 400,60 Z" fill="#D8C3A0" opacity="0.6"/>
+        <line x1="250" y1="0" x2="250" y2="46" stroke="#8A6A4E" stroke-width="3"/>
+        <circle cx="250" cy="62" r="36" fill="url(#lampGlowResto)" opacity="${Math.min(1, lampGlow + 0.2).toFixed(2)}"/>
+        <path d="M232,50 L268,50 L262,62 L238,62 Z" fill="#C7A05C" opacity="0.9"/>
+        <circle cx="250" cy="66" r="6" fill="#8A6A4E"/>
+        <rect x="0" y="188" width="400" height="52" fill="url(#floorResto)"/>
+        <line x1="0" y1="188" x2="400" y2="188" stroke="#9C7A4E" stroke-width="2"/>
+        ${groundShadow(215, 208, 78, 11)}
+        <rect x="148" y="170" width="134" height="9" rx="2" fill="#8A6A4E"/>
+        ${grain}
+        <rect x="157" y="179" width="8" height="32" fill="#7A5A3D"/>
+        <rect x="266" y="179" width="8" height="32" fill="#7A5A3D"/>
+        <ellipse cx="188" cy="164" rx="19" ry="6" fill="#1F2430" opacity="0.14"/>
+        <circle cx="188" cy="164" r="17" fill="#FFFDF7" stroke="#D8C4A4" stroke-width="2"/>
+        <circle cx="188" cy="164" r="10" fill="#D97C4E" opacity="0.7"/>
+        <circle cx="184" cy="161" r="3" fill="#7EAE6E" opacity="0.8"/>
+        <ellipse cx="234" cy="167" rx="10" ry="14" fill="#FFFFFF" stroke="#D8C4A4" stroke-width="2"/>
+        <rect x="227" y="157" width="14" height="4" fill="#8A6A4E"/>
+        <rect x="212" y="171" width="3" height="16" fill="#B8B2A4"/>
+        <rect x="220" y="171" width="3" height="16" fill="#B8B2A4"/>
+        <rect width="400" height="240" fill="url(#vgResto)"/>
+      </svg>`;
+  }
+
+  function sceneDirections(sky, stageIdx) {
+    const sun = sunPosition(stageIdx);
+    const lit = stageIdx >= 3;
+    const buildings = [
+      { x: 8, w: 55, h: 95 }, { x: 68, w: 40, h: 128 }, { x: 112, w: 62, h: 78 },
+      { x: 248, w: 46, h: 105 }, { x: 298, w: 66, h: 138 }, { x: 368, w: 32, h: 88 },
+    ];
+    let buildingsSvg = "";
+    buildings.forEach((b, i) => {
+      const shade = i % 2 === 0 ? "#3F4A5C" : "#4C5872";
+      buildingsSvg += `<rect x="${b.x}" y="${162 - b.h}" width="${b.w}" height="${b.h}" fill="${shade}"/>`;
+      buildingsSvg += `<rect x="${b.x}" y="${162 - b.h}" width="6" height="${b.h}" fill="#000" opacity="0.15"/>`;
+      for (let wy = 172 - b.h + 12; wy < 152; wy += 20) {
+        for (let wx = b.x + 8; wx < b.x + b.w - 8; wx += 16) {
+          buildingsSvg += `<rect x="${wx}" y="${wy}" width="8" height="10" fill="${lit ? "#FFD98A" : "#D9E4EE"}" opacity="${lit ? 0.9 : 0.45}"/>`;
+        }
+      }
+    });
+    return `
+      <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+        <defs>
+          ${skyDefs("skyDir", sky)}
+          <linearGradient id="roadDir" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#828A97"/><stop offset="100%" stop-color="#565E6A"/></linearGradient>
+          <linearGradient id="sidewalkDir" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#B9BEC6"/><stop offset="100%" stop-color="#9CA3AD"/></linearGradient>
+          ${vignetteDefs("vgDir")}
+        </defs>
+        <rect width="400" height="240" fill="url(#skyDir)"/>
+        ${clouds(70, 35, 0.5)}${clouds(320, 25, 0.35, 1.1)}
+        <circle cx="${sun.x}" cy="${sun.y}" r="18" fill="${GAME_SUN_COLORS[stageIdx]}" opacity="0.85"/>
+        ${buildingsSvg}
+        <rect x="0" y="162" width="400" height="18" fill="url(#sidewalkDir)"/>
+        <rect x="0" y="180" width="400" height="60" fill="url(#roadDir)"/>
+        <line x1="0" y1="210" x2="400" y2="210" stroke="#EDEDED" stroke-width="4" stroke-dasharray="18,14"/>
+        ${groundShadow(332, 160, 12, 4)}
+        <rect x="330" y="112" width="5" height="50" fill="#3F4A5C"/>
+        <path d="M320,112 L344,112 L332,102 Z" fill="#3F4A5C"/>
+        <circle cx="332" cy="108" r="10" fill="${lit ? "#FFE29A" : "#CBD3DA"}"/>
+        ${groundShadow(57, 160, 10, 3)}
+        <rect x="55" y="127" width="4" height="35" fill="#3F4A5C"/>
+        <path d="M45,127 L69,127 L57,112 Z" fill="#E68A6C"/>
+        ${person(200, 148, "#D9A876", "#7AAFC9")}
+        <rect width="400" height="240" fill="url(#vgDir)"/>
+      </svg>`;
+  }
+
+  function sceneShop(sky, stageIdx) {
+    const clothes = ["#E68A6C", "#7AAFC9", "#F3B77E", "#C4708A", "#8FBF7F"];
+    let rack = "";
+    for (let i = 0; i < 5; i++) {
+      const x = 40 + i * 30;
+      const c = clothes[i % clothes.length];
+      rack += `<path d="M${x},68 L${x + 22},68 L${x + 26},106 L${x - 4},106 Z" fill="${c}"/>`;
+      rack += `<circle cx="${x + 11}" cy="63" r="4" fill="none" stroke="#8A6A4E" stroke-width="1.5"/>`;
+      rack += `<line x1="${x + 11}" y1="67" x2="${x + 11}" y2="72" stroke="#8A6A4E" stroke-width="1.5"/>`;
+    }
+    let folded = "";
+    for (let i = 0; i < 3; i++) {
+      folded += `<rect x="${20 + i * 20}" y="${200 - i * 6}" width="16" height="6" rx="1.5" fill="${clothes[(i + 2) % clothes.length]}" opacity="0.9"/>`;
+    }
+    return `
+      <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" width="100%" height="100%">
+        <defs>
+          ${skyDefs("skyShop", sky)}
+          <linearGradient id="wallShop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FCF2F7"/><stop offset="100%" stop-color="#EAD2E1"/></linearGradient>
+          <linearGradient id="floorShop" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#F1DEEA"/><stop offset="100%" stop-color="#D6B4CA"/></linearGradient>
+          ${vignetteDefs("vgShop")}
+        </defs>
+        <rect width="400" height="240" fill="url(#wallShop)"/>
+        <rect x="228" y="16" width="154" height="104" rx="4" fill="url(#skyShop)" stroke="#C589A9" stroke-width="5"/>
+        <line x1="305" y1="16" x2="305" y2="120" stroke="#C589A9" stroke-width="3"/>
+        <path d="M320,45 h48 M320,60 h48 M320,75 h48" stroke="#9C5990" stroke-width="1.5" opacity="0.3"/>
+        <rect x="0" y="188" width="400" height="52" fill="url(#floorShop)"/>
+        <line x1="0" y1="188" x2="400" y2="188" stroke="#B888A8" stroke-width="2"/>
+        ${groundShadow(105, 110, 92, 8)}
+        <line x1="20" y1="65" x2="185" y2="65" stroke="#8A6A4E" stroke-width="4"/>
+        <rect x="18" y="60" width="6" height="70" fill="#8A6A4E"/>
+        <rect x="182" y="60" width="6" height="70" fill="#8A6A4E"/>
+        ${rack}
+        ${folded}
+        ${groundShadow(330, 183, 16, 6)}
+        <path d="M318,183 C318,156 342,156 342,183 L338,183 C338,164 322,164 322,183 Z" fill="#1F2430" opacity="0.3"/>
+        <ellipse cx="330" cy="176" rx="9" ry="14" fill="#1F2430" opacity="0.22"/>
+        <circle cx="330" cy="150" r="9" fill="#1F2430" opacity="0.32"/>
+        <line x1="60" y1="0" x2="60" y2="35" stroke="#8A6A4E" stroke-width="2"/>
+        <circle cx="60" cy="45" r="15" fill="#FFD98A" opacity="${(0.18 + stageIdx * 0.05).toFixed(2)}"/>
+        <circle cx="60" cy="45" r="8" fill="#FFD98A" opacity="${(0.35 + stageIdx * 0.1).toFixed(2)}"/>
+        <rect width="400" height="240" fill="url(#vgShop)"/>
+      </svg>`;
+  }
+
+  const GAME_SCENE_BUILDERS = {
+    introduce: sceneIntroduce,
+    restaurant: sceneRestaurant,
+    directions: sceneDirections,
+    shop: sceneShop,
+  };
+
+  function buildSceneSVG(scenario, stageIdx) {
+    const sky = (scenario && scenario.sky && scenario.sky[stageIdx]) || GAME_SKY_FALLBACK[stageIdx] || GAME_SKY_FALLBACK[0];
+    const builder = (scenario && GAME_SCENE_BUILDERS[scenario.id]) || sceneIntroduce;
+    return builder(sky, stageIdx);
+  }
+
+  function buildGameSystemPrompt(scenario, difficulty) {
+    return `You are role-playing a real-life scenario with an English learner from India so they can practice speaking out loud. Play the role of ${scenario.role}. Stay fully in character, keep it realistic and friendly, and naturally move the conversation toward a satisfying conclusion within about 5-6 exchanges (for example, the order gets placed, the directions are given, the introduction wraps up warmly). Keep each reply short and natural, 1 to 2 sentences.
+
+Difficulty level: ${difficulty}. ${DIFFICULTY_INSTRUCTIONS[difficulty]}
+
+After the student's latest message, silently check just that message for mistakes matching the difficulty level above. Don't mention correctness or break character in the reply itself — put any correction in the separate "correction" field.
+
+You must respond with ONLY a single valid JSON object — no markdown code fences, no preamble, no text before or after it. Your entire response must start with { and end with }. Every value must be a single plain string — never offer two options separated by "or" inside a value (this breaks JSON). Example of the exact shape to use:
+{"reply": "Great choice! Would you like fries or a salad with that?", "hasCorrection": true, "correction": {"original": "I want a burger", "corrected": "I'd like a burger, please", "note": "'I'd like' sounds more polite than 'I want' when ordering."}}
+If there's no mistake worth mentioning, use "hasCorrection": false and "correction": null. Remember: output the JSON object ONLY, with exactly one opening brace and one closing brace.`;
+  }
+
+  function speak(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // ---------- Word diff ----------
+  function diffWords(original, corrected) {
+    const a = original.split(/(\s+)/);
+    const b = corrected.split(/(\s+)/);
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const ops = [];
+    let i = 0, j = 0;
+    while (i < m && j < n) {
+      if (a[i] === b[j]) { ops.push({ type: "same", text: a[i] }); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ type: "del", text: a[i] }); i++; }
+      else { ops.push({ type: "add", text: b[j] }); j++; }
+    }
+    while (i < m) ops.push({ type: "del", text: a[i++] });
+    while (j < n) ops.push({ type: "add", text: b[j++] });
+    return ops;
+  }
+
+  function groupBySentence(mistakes) {
+    const order = [], map = new Map();
+    for (const m of mistakes) {
+      const key = (m.sentence || "General").trim();
+      if (!map.has(key)) { map.set(key, []); order.push(key); }
+      map.get(key).push(m);
+    }
+    return order.map((key) => ({ sentence: key, items: map.get(key) }));
+  }
+
+  function formatDate(ts) {
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) +
+      " " + d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  }
+
+  // ---------- Persistence ----------
+  function loadTalkScore() {
+    try {
+      const raw = localStorage.getItem(TALK_SCORE_STORAGE_KEY);
+      const n = raw ? parseInt(raw, 10) : 0;
+      state.talkPoints = Number.isFinite(n) ? Math.max(0, Math.min(TALK_MAX_POINTS, n)) : 0;
+    } catch (e) {
+      state.talkPoints = 0;
+    }
+  }
+
+  function saveTalkScore() {
+    try { localStorage.setItem(TALK_SCORE_STORAGE_KEY, String(state.talkPoints)); }
+    catch (e) { /* storage full or unavailable */ }
+  }
+
+  function loadGameProgress() {
+    try {
+      const raw = localStorage.getItem(GAME_PROGRESS_STORAGE_KEY);
+      state.gameProgress = raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      state.gameProgress = {};
+    }
+  }
+
+  function saveGameProgress() {
+    try { localStorage.setItem(GAME_PROGRESS_STORAGE_KEY, JSON.stringify(state.gameProgress)); }
+    catch (e) { /* storage full or unavailable */ }
+  }
+
+
+  function loadProgressHistory() {
+    try {
+      const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+      state.progressHistory = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      state.progressHistory = [];
+    }
+  }
+
+  function saveProgressRecord(parsed) {
+    const categories = {};
+    (parsed.mistakes || []).forEach((m) => {
+      const cat = CATEGORIES.includes(m.category) ? m.category : "other";
+      categories[cat] = (categories[cat] || 0) + 1;
+    });
+    const record = {
+      ts: Date.now(),
+      difficulty: state.difficulty,
+      mistakeCount: parsed.mistakes ? parsed.mistakes.length : 0,
+      clean: !parsed.hasMistakes,
+      categories,
+    };
+    state.progressHistory = [...state.progressHistory, record].slice(-100);
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(state.progressHistory));
+    } catch (e) { /* storage full or unavailable */ }
+  }
+
+  // ---------- Report export ----------
+  function buildReportText() {
+    const h = state.progressHistory;
+    const lines = [];
+    lines.push("RED PEN - ENGLISH PROGRESS REPORT");
+    lines.push("Generated: " + formatDate(Date.now()));
+    lines.push("=".repeat(40), "");
+
+    const total = h.length;
+    const clean = h.filter((r) => r.clean).length;
+    const rate = total > 0 ? Math.round((clean / total) * 100) : 0;
+    const totalMistakes = h.reduce((s, r) => s + (r.mistakeCount || 0), 0);
+
+    lines.push("SUMMARY", "-".repeat(40));
+    lines.push(`Total checks: ${total}`, `Clean rate: ${rate}%`, `Total mistakes found: ${totalMistakes}`, "");
+
+    const totals = {};
+    h.forEach((r) => Object.entries(r.categories || {}).forEach(([c, n]) => { totals[c] = (totals[c] || 0) + n; }));
+    const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+
+    lines.push("WEAK SPOTS", "-".repeat(40));
+    if (sorted.length === 0) lines.push("No recurring mistake types yet.");
+    else sorted.forEach(([c, n]) => lines.push(`${c}: ${n}`));
+    lines.push("");
+
+    lines.push("CHECK HISTORY (most recent first)", "-".repeat(40));
+    [...h].reverse().forEach((r, idx) => {
+      const detail = r.clean ? "clean" : Object.entries(r.categories || {}).map(([c, n]) => `${c} x${n}`).join(", ");
+      lines.push(`${idx + 1}. ${formatDate(r.ts)}  |  level: ${r.difficulty}  |  mistakes: ${r.mistakeCount}  |  ${detail}`);
+    });
+
+    return lines.join("\n");
+  }
+
+  function downloadTextFile(filename, content) {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------- Speech recognition ----------
+  const VOICE_ERROR_MESSAGES = {
+    "not-allowed": "Microphone access was blocked. Check your browser's site permissions, or use your keyboard's own microphone/dictation button instead.",
+    "service-not-allowed": "This browser blocked microphone access for this page.",
+    "audio-capture": "No microphone could be found on this device.",
+    "no-speech": "Didn't catch any speech — tap the mic and try again.",
+    "network": "Voice recognition needs an internet connection.",
+    "aborted": null,
+  };
+
+  // Two places can use the mic (Practice's textarea, Talk's chat box), but
+  // there's only ever one underlying recognition session at a time.
+  const MIC_TARGETS = {
+    practice: { textId: "input-text", btnId: "mic-btn", iconId: "mic-icon", stopIconId: "stop-icon", listeningTextId: "listening-text", errorId: "voice-error-text" },
+    chat: { textId: "chat-input", btnId: "chat-mic-btn", iconId: "chat-mic-icon", stopIconId: "chat-stop-icon", listeningTextId: "chat-listening-text", errorId: "chat-error-text" },
+    game: { textId: null, btnId: "game-mic-btn", iconId: "game-mic-icon", stopIconId: "game-stop-icon", listeningTextId: "game-listening-text", errorId: "game-error-text" },
+  };
+  let activeMicTarget = null;
+  // Android/WebView's continuous=true mode can re-fire an already-finalized
+  // phrase in a later onresult event, which caused the "hello hello"
+  // duplication. The fix: run recognition in short single-phrase sessions
+  // (continuous=false) and silently auto-restart it in the background while
+  // the mic is toggled on, so it still feels like one continuous listening
+  // session, but each phrase is only ever processed once.
+  let manualStop = false;
+
+  function setupSpeechRecognition() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { state.speechSupported = false; return; }
+    recognition = new SR();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = "en-US";
+
+    recognition.onresult = (event) => {
+      if (!activeMicTarget) return;
+      const last = event.results[event.results.length - 1];
+      const chunk = last && last[0] && last[0].transcript ? last[0].transcript.trim() : "";
+      if (activeMicTarget === "game") {
+        // Game mode is mic-only, one turn at a time: capture the sentence,
+        // stop listening immediately, and submit it right away.
+        state.isListening = false;
+        activeMicTarget = null;
+        updateMicUI();
+        if (chunk) {
+          handleGameVoiceResult(chunk);
+        } else {
+          showVoiceError("Didn't catch that — tap the mic and try again.", "game");
+        }
+      } else if (chunk) {
+        const t = MIC_TARGETS[activeMicTarget];
+        el(t.errorId).classList.add("hidden");
+        const ta = el(t.textId);
+        ta.value = ta.value ? ta.value.trim() + " " + chunk : chunk;
+        ta.dispatchEvent(new Event("input"));
+      }
+    };
+    recognition.onerror = (event) => {
+      // "no-speech" just means a pause between phrases — not a real error
+      // for Practice/Talk (continuous feel), but Game mode is one tap per
+      // sentence, so it needs to stop and tell the student to try again
+      // rather than silently looping forever.
+      if (event.error === "no-speech" && activeMicTarget !== "game") return;
+      const target = activeMicTarget;
+      manualStop = true;
+      state.isListening = false;
+      activeMicTarget = null;
+      updateMicUI();
+      if (event.error === "no-speech" && target === "game") {
+        showVoiceError("Didn't catch that — tap the mic and try again.", target);
+        return;
+      }
+      const msg = VOICE_ERROR_MESSAGES.hasOwnProperty(event.error)
+        ? VOICE_ERROR_MESSAGES[event.error]
+        : `Voice input stopped (${event.error}). Your keyboard's own microphone button is a reliable fallback.`;
+      if (msg) showVoiceError(msg, target);
+    };
+    recognition.onend = () => {
+      if (manualStop) { manualStop = false; return; }
+      // Engine ended this single-phrase session on its own. Practice/Talk
+      // quietly start the next session to keep the continuous feel — but
+      // Game mode is one tap per sentence, so it should just stop cleanly
+      // (otherwise it can loop silently forever with no visible feedback).
+      if (state.isListening && activeMicTarget && activeMicTarget !== "game") {
+        try { recognition.start(); }
+        catch (e) { state.isListening = false; activeMicTarget = null; updateMicUI(); }
+      } else {
+        state.isListening = false; activeMicTarget = null; updateMicUI();
+      }
+    };
+  }
+
+  function showVoiceError(msg, target) {
+    const t = MIC_TARGETS[target] || MIC_TARGETS.practice;
+    const p = el(t.errorId);
+    p.textContent = msg;
+    p.classList.remove("hidden");
+  }
+
+  async function toggleListening(target) {
+    if (!recognition) return;
+    if (state.isListening) {
+      manualStop = true;
+      recognition.stop();
+      state.isListening = false;
+      activeMicTarget = null;
+      updateMicUI();
+      return;
+    }
+    const t = MIC_TARGETS[target];
+    el(t.errorId).classList.add("hidden");
+    try {
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((tr) => tr.stop());
+      }
+    } catch (e) {
+      showVoiceError("Microphone access was blocked. Use your keyboard's built-in microphone/dictation button instead.", target);
+      return;
+    }
+    manualStop = false;
+    activeMicTarget = target;
+    try { recognition.start(); state.isListening = true; updateMicUI(); }
+    catch (e) { activeMicTarget = null; showVoiceError("Couldn't start voice input. Your keyboard's own microphone button is a reliable fallback.", target); }
+  }
+
+  // Swap Tailwind utility classes directly for the "listening" state,
+  // since there's no compiled CSS file to add a custom class to.
+  function updateMicUI() {
+    Object.entries(MIC_TARGETS).forEach(([key, t]) => {
+      const btn = el(t.btnId);
+      if (!btn) return;
+      const isActive = state.isListening && activeMicTarget === key;
+      if (isActive) {
+        btn.classList.remove("bg-[#1F2430]");
+        btn.classList.add("bg-[#C0392B]", "ring-8", "ring-[#C0392B]/15");
+      } else {
+        btn.classList.add("bg-[#1F2430]");
+        btn.classList.remove("bg-[#C0392B]", "ring-8", "ring-[#C0392B]/15");
+      }
+      el(t.iconId).classList.toggle("hidden", isActive);
+      el(t.stopIconId).classList.toggle("hidden", !isActive);
+      el(t.listeningTextId).classList.toggle("hidden", !isActive);
+    });
+  }
+
+  // ---------- Rendering: input view ----------
+  function updateCheckButtonState() {
+    el("check-btn").disabled = state.loading || !el("input-text").value.trim();
+  }
+
+  function renderRecent() {
+    const wrap = el("recent-wrap"), list = el("recent-list");
+    if (state.history.length === 0) { wrap.classList.add("hidden"); return; }
+    wrap.classList.remove("hidden");
+    list.innerHTML = "";
+    state.history.forEach((h) => {
+      const row = document.createElement("div");
+      row.className = "flex items-center justify-between px-3 py-2.5 rounded-md bg-white border border-[#E4E0D4]";
+      const text = document.createElement("span");
+      text.className = "text-sm truncate mr-3 text-[#3A3A3A]";
+      text.textContent = h.input;
+      const badge = document.createElement("span");
+      const clean = !h.hasMistakes;
+      badge.className = "text-xs shrink-0 px-2 py-0.5 rounded-full " + (clean ? "bg-[#EAF3EF] text-[#2E7D6B]" : "bg-[#FBEAE8] text-[#C0392B]");
+      badge.textContent = clean ? "clean" : `${h.mistakes.length} fix${h.mistakes.length > 1 ? "es" : ""}`;
+      row.appendChild(text); row.appendChild(badge);
+      list.appendChild(row);
+    });
+  }
+
+  // ---------- Rendering: result view ----------
+  function renderResult(input, result) {
+    const diffBox = el("diff-box");
+    diffBox.innerHTML = "";
+    diffWords(input, result.correctedText).forEach((op) => {
+      const span = document.createElement("span");
+      if (op.type === "same") span.className = "text-[#232323]";
+      else if (op.type === "del") span.className = "text-[#C0392B] line-through decoration-2";
+      else span.className = "text-[#2E7D6B] font-['Caveat'] font-semibold text-[1.15em] mx-px";
+      span.textContent = op.text;
+      diffBox.appendChild(span);
+    });
+
+    el("encouragement").textContent = result.encouragement || "";
+
+    const mistakesWrap = el("mistakes-wrap"), cleanBox = el("clean-box"), groupsEl = el("mistake-groups");
+    groupsEl.innerHTML = "";
+
+    if (result.hasMistakes) {
+      mistakesWrap.classList.remove("hidden");
+      cleanBox.classList.add("hidden");
+      const groups = groupBySentence(result.mistakes);
+      const isEssay = groups.length > 1;
+      groups.forEach((group) => {
+        const gDiv = document.createElement("div");
+        if (isEssay) {
+          const label = document.createElement("p");
+          label.className = "text-sm mb-2 px-1 text-[#8B8577]";
+          label.innerHTML = `<strong class="font-['Space_Grotesk'] font-semibold text-[#3B5BA9]">Sentence:</strong> "${group.sentence}"`;
+          gDiv.appendChild(label);
+        }
+        const itemsWrap = document.createElement("div");
+        itemsWrap.className = "space-y-3";
+        group.items.forEach((m) => {
+          const card = document.createElement("div");
+          card.className = "rounded-lg p-4 bg-[#FFFDF8] border border-[#E4E0D4] border-l-4 border-l-[#C0392B]";
+          const catColor = CATEGORY_COLORS[m.category] || "#6B6558";
+          const row = document.createElement("div");
+          row.className = "flex flex-wrap items-center gap-2 mb-1.5 text-sm";
+          row.innerHTML = `
+            <span class="text-[#C0392B] line-through">${m.original}</span>
+            <span class="text-[#8B8577]">→</span>
+            <span class="text-[#2E7D6B] font-semibold">${m.correction}</span>
+            <span class="text-xs px-2 py-0.5 rounded-full ml-auto font-['Space_Grotesk']" style="background:${catColor}1A;color:${catColor};">${m.category || ""}</span>
+          `;
+          const expl = document.createElement("p");
+          expl.className = "text-base text-[#4A4640] font-['Caveat'] text-xl";
+          expl.textContent = m.explanation;
+          card.appendChild(row); card.appendChild(expl);
+          itemsWrap.appendChild(card);
+        });
+        gDiv.appendChild(itemsWrap);
+        groupsEl.appendChild(gDiv);
+      });
+    } else {
+      mistakesWrap.classList.add("hidden");
+      cleanBox.classList.remove("hidden");
+    }
+  }
+
+  // ---------- Rendering: talk view ----------
+  // Shared star-icon renderer, used for the header score, level tiles, and
+  // the end-of-scenario summary.
+  function starSvg(filled, size) {
+    const s = size || 16;
+    return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="${filled ? "#D9A441" : "none"}" stroke="${filled ? "#D9A441" : "#C9C3B4"}" stroke-width="1.5"><polygon points="12 2 15 9 22 9.5 17 14.5 18.5 22 12 18 5.5 22 7 14.5 2 9.5 9 9"/></svg>`;
+  }
+  function starRowHTML(earned, total, size) {
+    let html = "";
+    for (let i = 0; i < total; i++) html += starSvg(i < earned, size);
+    return html;
+  }
+
+  function renderTalkScore() {
+    const starsEarned = Math.min(TALK_MAX_STARS, Math.floor(state.talkPoints / TALK_POINTS_PER_STAR));
+    [["talk-points", "talk-stars"], ["game-points", "game-stars"]].forEach(([pointsId, starsId]) => {
+      el(pointsId).textContent = `${state.talkPoints} / ${TALK_MAX_POINTS} pts`;
+      el(starsId).innerHTML = starRowHTML(starsEarned, TALK_MAX_STARS);
+    });
+  }
+
+  function renderChat() {
+    const wrap = el("chat-messages"), empty = el("chat-empty");
+    el("talk-level-label").textContent = state.difficulty.charAt(0).toUpperCase() + state.difficulty.slice(1);
+    renderTalkScore();
+    if (chatMessages.length === 0) {
+      wrap.classList.add("hidden");
+      empty.classList.remove("hidden");
+      return;
+    }
+    empty.classList.add("hidden");
+    wrap.classList.remove("hidden");
+    wrap.innerHTML = "";
+    chatMessages.forEach((m) => {
+      const row = document.createElement("div");
+      row.className = "flex " + (m.role === "user" ? "justify-end" : "justify-start");
+      const bubble = document.createElement("div");
+      bubble.className = "max-w-[80%] rounded-lg px-4 py-2.5 text-base " +
+        (m.role === "user" ? "bg-[#1F2430] text-white" : "bg-[#F2EFE7] text-[#232323]");
+      bubble.textContent = m.text;
+      row.appendChild(bubble);
+      wrap.appendChild(row);
+
+      if (m.correction) {
+        const noteRow = document.createElement("div");
+        noteRow.className = "flex justify-end mt-1";
+        const note = document.createElement("div");
+        note.className = "max-w-[80%] text-sm px-3 py-2 rounded-lg bg-[#FBEAE8]";
+        note.innerHTML = `
+          <span class="text-[#C0392B] line-through">${m.correction.original}</span>
+          <span class="text-[#8B8577]">→</span>
+          <span class="text-[#2E7D6B] font-semibold">${m.correction.corrected}</span>
+          <br><span class="text-[#8B8577]">${m.correction.note}</span>
+        `;
+        noteRow.appendChild(note);
+        wrap.appendChild(noteRow);
+      } else if (m.pointsEarned) {
+        const badgeRow = document.createElement("div");
+        badgeRow.className = "flex justify-end mt-1";
+        const badge = document.createElement("div");
+        badge.className = "text-xs px-2.5 py-1 rounded-full bg-[#EAF4EF] text-[#2E7D6B] font-semibold";
+        badge.textContent = m.newStar ? `+${m.pointsEarned} pts ⭐ new star!` : `+${m.pointsEarned} pts — clean sentence!`;
+        badgeRow.appendChild(badge);
+        wrap.appendChild(badgeRow);
+      }
+    });
+    wrap.scrollTop = wrap.scrollHeight;
+  }
+
+  // ---------- Rendering & logic: game view ----------
+  function renderGameLevels() {
+    const wrap = el("game-level-grid");
+    wrap.innerHTML = "";
+    GAME_LEVELS.forEach((lvl) => {
+      const scenarioIds = lvl.scenarios.map((s) => s.id);
+      const completedCount = scenarioIds.filter((id) => state.gameProgress[id] && state.gameProgress[id].completed).length;
+      const allDone = scenarioIds.length > 0 && completedCount === scenarioIds.length;
+      const avgStars = completedCount > 0
+        ? Math.round(scenarioIds.reduce((sum, id) => sum + ((state.gameProgress[id] && state.gameProgress[id].stars) || 0), 0) / completedCount)
+        : 0;
+
+      const card = document.createElement("button");
+      card.className = "text-left rounded-lg p-3 bg-white border border-[#E4E0D4] relative " +
+        (lvl.locked ? "opacity-50" : "hover:border-[#1F2430]");
+      card.innerHTML = `
+        ${allDone ? `<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#2E7D6B] flex items-center justify-center text-white text-xs">✓</span>` : ""}
+        ${lvl.locked ? `<span class="absolute top-2 right-2 text-[#8B8577] text-sm">🔒</span>` : ""}
+        <span class="text-xs text-[#8B8577] font-['Space_Grotesk']">${lvl.num}</span>
+        <span class="text-3xl block my-1">${lvl.emoji}</span>
+        <span class="block text-sm font-semibold text-[#1F2430] font-['Space_Grotesk'] leading-tight">${lvl.title}</span>
+        ${lvl.locked
+          ? `<span class="block text-xs text-[#8B8577] mt-1.5">Coming soon</span>`
+          : completedCount > 0
+            ? `<span class="flex gap-0.5 mt-1.5">${starRowHTML(avgStars, TALK_MAX_STARS, 12)}</span>`
+            : `<span class="block text-xs text-[#8B8577] mt-1.5">${lvl.subtitle}</span>`}
+      `;
+      if (!lvl.locked) card.addEventListener("click", () => openLevel(lvl.id));
+      wrap.appendChild(card);
+    });
+  }
+
+  function openLevel(levelId) {
+    const level = GAME_LEVELS.find((l) => l.id === levelId);
+    if (!level || level.locked) return;
+    state.game.currentLevelId = levelId;
+    el("game-map-heading").textContent = `${level.title} · ${level.subtitle} — pick a scenario to practice.`;
+    setGameScreen("map");
+    renderGameTiles();
+  }
+
+  function renderGameTiles() {
+    const level = GAME_LEVELS.find((l) => l.id === state.game.currentLevelId);
+    if (!level) return;
+    const wrap = el("game-tile-grid");
+    wrap.innerHTML = "";
+    level.scenarios.forEach((s, i) => {
+      const progress = state.gameProgress[s.id];
+      const card = document.createElement("button");
+      card.className = "text-left rounded-lg p-3 bg-white border border-[#E4E0D4] hover:border-[#1F2430] relative";
+      card.innerHTML = `
+        ${progress && progress.completed ? `<span class="absolute top-2 right-2 w-5 h-5 rounded-full bg-[#2E7D6B] flex items-center justify-center text-white text-xs">✓</span>` : ""}
+        <span class="text-xs text-[#8B8577] font-['Space_Grotesk']">${i + 1}</span>
+        <span class="text-3xl block my-1">${s.emoji}</span>
+        <span class="block text-sm font-semibold text-[#1F2430] font-['Space_Grotesk'] leading-tight">${s.title}</span>
+        ${progress && progress.completed
+          ? `<span class="flex gap-0.5 mt-1.5">${starRowHTML(progress.stars, TALK_MAX_STARS, 12)}</span>`
+          : `<span class="block text-xs text-[#8B8577] mt-1.5">Not started</span>`}
+      `;
+      card.addEventListener("click", () => openScenarioIntro(s.id));
+      wrap.appendChild(card);
+    });
+  }
+
+  function setGameScreen(screen) {
+    state.game.screen = screen;
+    el("game-levels").classList.toggle("hidden", screen !== "levels");
+    el("game-map").classList.toggle("hidden", screen !== "map");
+    el("game-intro").classList.toggle("hidden", screen !== "intro");
+    el("game-active").classList.toggle("hidden", screen !== "active");
+    el("game-summary").classList.toggle("hidden", screen !== "summary");
+  }
+
+  function renderGame() {
+    renderTalkScore();
+    if (state.game.screen === "levels") renderGameLevels();
+    if (state.game.screen === "map") renderGameTiles();
+    if (state.game.screen === "active") renderGameActive();
+    if (state.game.screen === "summary") renderGameSummary();
+    setGameScreen(state.game.screen);
+  }
+
+  function openScenarioIntro(id) {
+    const level = GAME_LEVELS.find((l) => l.id === state.game.currentLevelId);
+    const scenario = (level ? level.scenarios : GAME_SCENARIOS).find((s) => s.id === id);
+    if (!scenario) return;
+    state.game.scenarioId = id;
+    el("game-intro-emoji").textContent = scenario.emoji;
+    el("game-intro-title").textContent = scenario.title;
+    el("game-intro-desc").textContent = scenario.description;
+    setGameScreen("intro");
+  }
+
+  function startScenario() {
+    const scenario = GAME_SCENARIOS.find((s) => s.id === state.game.scenarioId);
+    if (!scenario) return;
+    state.game.messages = [{ role: "assistant", text: scenario.opener }];
+    state.game.turnCount = 0;
+    state.game.cleanCount = 0;
+    el("game-error-text").classList.add("hidden");
+    setGameScreen("active");
+    renderGameActive();
+    if (el("game-speak-toggle").checked) speak(scenario.opener);
+  }
+
+  function applyGameScene() {
+    const scenario = GAME_SCENARIOS.find((s) => s.id === state.game.scenarioId);
+    const idx = Math.min(5, state.game.turnCount);
+    el("game-scene-art").innerHTML = buildSceneSVG(scenario, idx);
+  }
+
+  function renderGameActive() {
+    const scenario = GAME_SCENARIOS.find((s) => s.id === state.game.scenarioId);
+    if (!scenario) return;
+    el("game-scenario-emoji").textContent = scenario.emoji;
+    el("game-scenario-title").textContent = scenario.title;
+    applyGameScene();
+
+    const wrap = el("game-messages");
+    wrap.innerHTML = "";
+    state.game.messages.forEach((m) => {
+      const row = document.createElement("div");
+      row.className = "flex " + (m.role === "user" ? "justify-end" : "justify-start");
+      const bubble = document.createElement("div");
+      bubble.className = "max-w-[80%] rounded-lg px-4 py-2.5 text-base " +
+        (m.role === "user" ? "bg-[#1F2430] text-white" : "bg-[#F2EFE7] text-[#232323]");
+      bubble.textContent = m.text;
+      row.appendChild(bubble);
+      wrap.appendChild(row);
+
+      if (m.correction) {
+        const noteRow = document.createElement("div");
+        noteRow.className = "flex justify-end mt-1";
+        const note = document.createElement("div");
+        note.className = "max-w-[80%] text-sm px-3 py-2 rounded-lg bg-[#FBEAE8]";
+        note.innerHTML = `
+          <span class="text-[#C0392B] line-through">${m.correction.original}</span>
+          <span class="text-[#8B8577]">→</span>
+          <span class="text-[#2E7D6B] font-semibold">${m.correction.corrected}</span>
+          <br><span class="text-[#8B8577]">${m.correction.note}</span>
+        `;
+        noteRow.appendChild(note);
+        wrap.appendChild(noteRow);
+      } else if (m.pointsEarned) {
+        const badgeRow = document.createElement("div");
+        badgeRow.className = "flex justify-end mt-1";
+        const badge = document.createElement("div");
+        badge.className = "text-xs px-2.5 py-1 rounded-full bg-[#EAF4EF] text-[#2E7D6B] font-semibold";
+        badge.textContent = m.newStar ? `+${m.pointsEarned} pts ⭐ new star!` : `+${m.pointsEarned} pts — clean sentence!`;
+        badgeRow.appendChild(badge);
+        wrap.appendChild(badgeRow);
+      }
+    });
+    wrap.scrollTop = wrap.scrollHeight;
+
+    if (state.game.loading) {
+      el("game-hint-text").classList.remove("hidden");
+      el("game-hint-text").textContent = "Thinking…";
+    } else if (!state.isListening) {
+      el("game-hint-text").classList.remove("hidden");
+      el("game-hint-text").textContent = "Tap the mic and speak your reply";
+    } else {
+      el("game-hint-text").classList.add("hidden");
+    }
+    el("game-mic-btn").disabled = state.game.loading;
+    el("game-mic-btn").classList.toggle("opacity-50", state.game.loading);
+  }
+
+  function computeSessionScore() {
+    const total = Math.max(1, state.game.turnCount);
+    const stars = Math.max(0, Math.min(TALK_MAX_STARS, Math.round((state.game.cleanCount / total) * TALK_MAX_STARS)));
+    const points = state.game.cleanCount * TALK_POINTS_PER_MESSAGE;
+    return { stars, points };
+  }
+
+  function finishScenario() {
+    if (state.isListening) toggleListening(activeMicTarget || "game");
+    const scenario = GAME_SCENARIOS.find((s) => s.id === state.game.scenarioId);
+    const { stars, points } = computeSessionScore();
+    const prev = state.gameProgress[scenario.id] || { completed: false, stars: 0 };
+    state.gameProgress[scenario.id] = { completed: true, stars: Math.max(prev.stars, stars) };
+    saveGameProgress();
+    state.game.lastSummary = { scenario, stars, points };
+    setGameScreen("summary");
+    renderGameSummary();
+  }
+
+  function renderGameSummary() {
+    const { scenario, stars, points } = state.game.lastSummary;
+    el("game-summary-scenario").textContent = `${scenario.emoji} ${scenario.title}`;
+    el("game-summary-points").textContent = `${points} pts this round`;
+    el("game-summary-stars").innerHTML = starRowHTML(stars, TALK_MAX_STARS, 22);
+  }
+
+  function endScenario() {
+    // Manual "End" button mid-conversation — still shows the round's score.
+    finishScenario();
+  }
+
+  async function handleGameVoiceResult(transcript) {
+    if (!getGroqKey()) { openKeyModal(true); return; }
+    const scenario = GAME_SCENARIOS.find((s) => s.id === state.game.scenarioId);
+    if (!scenario) return;
+
+    el("game-error-text").classList.add("hidden");
+    state.game.messages.push({ role: "user", text: transcript });
+    state.game.turnCount += 1;
+    state.game.loading = true;
+    renderGameActive();
+
+    const apiMessages = [
+      { role: "system", content: buildGameSystemPrompt(scenario, state.difficulty) },
+      ...state.game.messages.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
+    ];
+
+    try {
+      const data = await callGroqChat(apiMessages, 400);
+      const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!content) throw new Error("No response received.");
+
+      const { parsed, parseOk } = parseConversationalReply(content);
+
+      if (parsed.hasCorrection && parsed.correction) {
+        state.game.messages[state.game.messages.length - 1].correction = parsed.correction;
+      } else if (parseOk) {
+        state.game.cleanCount += 1;
+        awardCleanPoints(state.game.messages[state.game.messages.length - 1]);
+      }
+      state.game.messages.push({ role: "assistant", text: parsed.reply });
+      state.game.loading = false;
+      renderGameActive();
+      if (el("game-speak-toggle").checked) speak(parsed.reply);
+
+      if (state.game.turnCount >= GAME_TOTAL_TURNS) {
+        setTimeout(finishScenario, 1200);
+      }
+    } catch (e) {
+      console.error(e);
+      state.game.loading = false;
+      renderGameActive();
+      const p = el("game-error-text");
+      p.textContent = e.message === "NO_KEY"
+        ? "No Groq API key saved yet — tap the gear icon in the header to add one (it's free at console.groq.com)."
+        : "Something went wrong: " + e.message;
+      p.classList.remove("hidden");
+    }
+  }
+
+  function updateChatSendState() {
+    el("chat-send-btn").disabled = state.chatLoading || !el("chat-input").value.trim();
+  }
+
+  // Shared by Talk and Game: parses a conversational JSON reply, falling
+  // back to just the "reply" text if the model returned malformed JSON.
+  function parseConversationalReply(content) {
+    try {
+      return { parsed: parseJSON(content), parseOk: true };
+    } catch (e) {
+      const replyMatch = content.match(/"reply"\s*:\s*"((?:\\.|[^"\\])*)"/);
+      const replyText = replyMatch
+        ? replyMatch[1].replace(/\\"/g, '"').replace(/\\n/g, "\n").replace(/\\\\/g, "\\")
+        : "Sorry, I got a bit tangled up there — could you say that again?";
+      return { parsed: { reply: replyText, hasCorrection: false, correction: null }, parseOk: false };
+    }
+  }
+
+  // Shared by Talk and Game: awards points for a mistake-free turn and
+  // flags the message so the UI can show a "+N pts" / new-star badge.
+  function awardCleanPoints(message) {
+    if (state.talkPoints >= TALK_MAX_POINTS) return;
+    const before = Math.floor(state.talkPoints / TALK_POINTS_PER_STAR);
+    state.talkPoints = Math.min(TALK_MAX_POINTS, state.talkPoints + TALK_POINTS_PER_MESSAGE);
+    saveTalkScore();
+    const after = Math.floor(state.talkPoints / TALK_POINTS_PER_STAR);
+    message.pointsEarned = TALK_POINTS_PER_MESSAGE;
+    message.newStar = after > before;
+  }
+
+  async function handleChatSend() {
+    const text = el("chat-input").value.trim();
+    if (!text) return;
+    if (!getGroqKey()) { openKeyModal(true); return; }
+    if (state.isListening) toggleListening(activeMicTarget || "chat");
+
+    el("chat-input").value = "";
+    chatMessages.push({ role: "user", text });
+    renderChat();
+    el("chat-error-text").classList.add("hidden");
+    state.chatLoading = true;
+    updateChatSendState();
+
+    const apiMessages = [
+      { role: "system", content: buildChatSystemPrompt(state.difficulty) },
+      ...chatMessages.map((m) => ({ role: m.role === "user" ? "user" : "assistant", content: m.text })),
+    ];
+
+    try {
+      const data = await callGroqChat(apiMessages, 500);
+      const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!content) throw new Error("No response received.");
+
+      const { parsed, parseOk } = parseConversationalReply(content);
+
+      if (parsed.hasCorrection && parsed.correction) {
+        chatMessages[chatMessages.length - 1].correction = parsed.correction;
+      } else if (parseOk) {
+        awardCleanPoints(chatMessages[chatMessages.length - 1]);
+      }
+      chatMessages.push({ role: "assistant", text: parsed.reply });
+      renderChat();
+      if (el("speak-toggle").checked) speak(parsed.reply);
+    } catch (e) {
+      console.error(e);
+      const p = el("chat-error-text");
+      p.textContent = e.message === "NO_KEY"
+        ? "No Groq API key saved yet — tap the gear icon in the header to add one (it's free at console.groq.com)."
+        : "Something went wrong: " + e.message;
+      p.classList.remove("hidden");
+    } finally {
+      state.chatLoading = false;
+      updateChatSendState();
+    }
+  }
+
+  // ---------- Rendering: progress view ----------
+  function renderProgress() {
+    const h = state.progressHistory;
+    const empty = el("progress-empty"), content = el("progress-content");
+    if (h.length === 0) { empty.classList.remove("hidden"); content.classList.add("hidden"); return; }
+    empty.classList.add("hidden"); content.classList.remove("hidden");
+
+    const total = h.length;
+    const clean = h.filter((r) => r.clean).length;
+    const rate = total > 0 ? Math.round((clean / total) * 100) : 0;
+    el("stat-total").textContent = total;
+    el("stat-clean").textContent = rate + "%";
+    el("stat-streak").textContent = state.streak;
+
+    const trend = h.slice(-20).map((r) => r.mistakeCount);
+    drawLineChart(el("line-chart"), trend);
+
+    const totals = {};
+    h.forEach((r) => Object.entries(r.categories || {}).forEach(([c, n]) => { totals[c] = (totals[c] || 0) + n; }));
+    const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    const chartEl = el("weak-spots-chart"), emptyEl = el("weak-spots-empty");
+    chartEl.innerHTML = "";
+    if (sorted.length === 0) { emptyEl.classList.remove("hidden"); chartEl.classList.add("hidden"); }
+    else {
+      emptyEl.classList.add("hidden"); chartEl.classList.remove("hidden");
+      const max = Math.max(...sorted.map(([, n]) => n));
+      sorted.forEach(([cat, count]) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-2 text-xs";
+        row.innerHTML = `
+          <span class="w-28 shrink-0 text-[#3A3A3A]">${cat}</span>
+          <span class="flex-1 bg-[#F2EFE7] rounded h-4.5 overflow-hidden">
+            <span class="block h-full rounded" style="width:${(count / max) * 100}%;background:${CATEGORY_COLORS[cat] || "#6B6558"};"></span>
+          </span>
+          <span class="w-6 text-right text-[#6B6558]">${count}</span>
+        `;
+        chartEl.appendChild(row);
+      });
+    }
+  }
+
+  function drawLineChart(svg, values) {
+    svg.innerHTML = "";
+    const w = 400, hgt = 180, pad = 20;
+    if (values.length === 0) return;
+    const max = Math.max(1, ...values);
+    const stepX = values.length > 1 ? (w - pad * 2) / (values.length - 1) : 0;
+    const points = values.map((v, i) => {
+      const x = pad + i * stepX;
+      const y = hgt - pad - (v / max) * (hgt - pad * 2);
+      return `${x},${y}`;
+    });
+    const polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+    polyline.setAttribute("points", points.join(" "));
+    polyline.setAttribute("fill", "none");
+    polyline.setAttribute("stroke", "#C0392B");
+    polyline.setAttribute("stroke-width", "2");
+    svg.appendChild(polyline);
+    points.forEach((p) => {
+      const [x, y] = p.split(",");
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", "3"); c.setAttribute("fill", "#C0392B");
+      svg.appendChild(c);
+    });
+  }
+
+  // ---------- Printable report ----------
+  function renderPrintReport() {
+    const h = state.progressHistory;
+    const total = h.length;
+    const clean = h.filter((r) => r.clean).length;
+    const rate = total > 0 ? Math.round((clean / total) * 100) : 0;
+    const totals = {};
+    h.forEach((r) => Object.entries(r.categories || {}).forEach(([c, n]) => { totals[c] = (totals[c] || 0) + n; }));
+    const sorted = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+
+    let rowsHtml = [...h].reverse().map((r) => {
+      const detail = r.clean ? "clean" : Object.entries(r.categories || {}).map(([c, n]) => `${c} x${n}`).join(", ");
+      return `<tr><td>${formatDate(r.ts)}</td><td>${r.difficulty}</td><td>${r.mistakeCount}</td><td>${detail}</td></tr>`;
+    }).join("");
+
+    let weakHtml = sorted.length === 0
+      ? "<p>No recurring mistake types yet.</p>"
+      : `<table>${sorted.map(([c, n]) => `<tr><td>${c}</td><td style="text-align:right;">${n}</td></tr>`).join("")}</table>`;
+
+    el("print-report").innerHTML = `
+      <h1 class="font-['Space_Grotesk'] text-xl font-bold">Red Pen — English Progress Report</h1>
+      <p class="text-sm text-[#6B6558] mb-4">Generated ${formatDate(Date.now())}</p>
+      <h2 class="font-['Space_Grotesk'] text-base mt-4">Summary</h2>
+      <p class="text-sm">Total checks: ${total} | Clean rate: ${rate}% | Current streak: ${state.streak}</p>
+      <h2 class="font-['Space_Grotesk'] text-base mt-4">Weak spots</h2>
+      ${weakHtml}
+      <h2 class="font-['Space_Grotesk'] text-base mt-4">Check history</h2>
+      <table><thead><tr><th>Date</th><th>Level</th><th>Mistakes</th><th>Detail</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+    `;
+  }
+
+  // ---------- View switching ----------
+  const TAB_ACTIVE = ["bg-[#1F2430]", "text-white"];
+  const TAB_INACTIVE = ["bg-white", "text-[#1F2430]"];
+
+  function setTabState(tabEl, active) {
+    tabEl.classList.remove(...TAB_ACTIVE, ...TAB_INACTIVE);
+    tabEl.classList.add(...(active ? TAB_ACTIVE : TAB_INACTIVE));
+  }
+
+  function showView(name) {
+    state.view = name;
+    el("view-input").classList.toggle("hidden", name !== "input");
+    el("view-result").classList.toggle("hidden", name !== "result");
+    el("view-talk").classList.toggle("hidden", name !== "talk");
+    el("view-game").classList.toggle("hidden", name !== "game");
+    el("view-progress").classList.toggle("hidden", name !== "progress");
+    setTabState(el("tab-practice"), name === "input" || name === "result");
+    setTabState(el("tab-talk"), name === "talk");
+    setTabState(el("tab-game"), name === "game");
+    setTabState(el("tab-progress"), name === "progress");
+    el("streak-badge").classList.toggle("hidden", !(state.streak > 0 && (name === "input" || name === "result")));
+    if (name === "progress") { renderProgress(); renderPrintReport(); }
+    if (name === "talk") renderChat();
+    if (name === "game") renderGame();
+  }
+
+  // ---------- Check flow ----------
+  async function handleCheck() {
+    const text = el("input-text").value.trim();
+    if (!text) return;
+    if (!getGroqKey()) { openKeyModal(true); return; }
+    if (state.isListening) toggleListening(activeMicTarget || "practice");
+    state.loading = true;
+    el("check-btn").textContent = "Checking…";
+    el("check-btn").disabled = true;
+    el("check-error-text").classList.add("hidden");
+
+    try {
+      const data = await callGroq(buildPrompt(text, state.difficulty));
+      const content = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+      if (!content) throw new Error("No response received.");
+      const parsed = parseJSON(content);
+
+      state.history = [{ input: text, ...parsed }, ...state.history].slice(0, 8);
+      state.streak = parsed.hasMistakes ? 0 : state.streak + 1;
+      el("streak-count").textContent = state.streak;
+      saveProgressRecord(parsed);
+
+      renderResult(text, parsed);
+      showView("result");
+    } catch (e) {
+      console.error(e);
+      const p = el("check-error-text");
+      if (e.message === "NO_KEY") {
+        p.textContent = "No Groq API key saved yet — tap the gear icon in the header to add one (it's free at console.groq.com).";
+      } else if (e.message === "PARSE_FAILED") {
+        p.textContent = "The AI's response wasn't in the expected format this time — please tap Check my English again.";
+      } else {
+        p.textContent = "Something went wrong checking that passage: " + e.message;
+      }
+      p.classList.remove("hidden");
+    } finally {
+      state.loading = false;
+      el("check-btn").textContent = "Check my English";
+      updateCheckButtonState();
+    }
+  }
+
+  function handleTryAgain() {
+    el("input-text").value = "";
+    updateCheckButtonState();
+    renderRecent();
+    showView("input");
+    el("input-text").focus();
+  }
+
+  // ---------- Init ----------
+  const DIFF_ACTIVE = ["bg-[#1F2430]", "text-white"];
+  const DIFF_INACTIVE = ["bg-white", "text-[#3A3A3A]"];
+
+  function openKeyModal(showRequiredNote) {
+    el("key-input").value = getGroqKey();
+    el("key-modal-note").classList.toggle("hidden", !showRequiredNote);
+    el("key-modal").classList.remove("hidden");
+    el("key-input").focus();
+  }
+
+  function bindEvents() {
+    document.querySelectorAll(".difficulty-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".difficulty-btn").forEach((b) => {
+          b.classList.remove(...DIFF_ACTIVE, ...DIFF_INACTIVE);
+          b.classList.add(...DIFF_INACTIVE);
+        });
+        btn.classList.remove(...DIFF_INACTIVE);
+        btn.classList.add(...DIFF_ACTIVE);
+        state.difficulty = btn.dataset.level;
+        el("difficulty-note").textContent = DIFFICULTIES[state.difficulty];
+      });
+    });
+
+    el("input-text").addEventListener("input", updateCheckButtonState);
+    el("mic-btn").addEventListener("click", () => toggleListening("practice"));
+    el("check-btn").addEventListener("click", handleCheck);
+    el("tryagain-btn").addEventListener("click", handleTryAgain);
+    el("tab-practice").addEventListener("click", () => showView(state.result ? "result" : "input"));
+    el("tab-talk").addEventListener("click", () => showView("talk"));
+    el("tab-game").addEventListener("click", () => showView("game"));
+    el("tab-progress").addEventListener("click", () => showView("progress"));
+
+    el("chat-input").addEventListener("input", updateChatSendState);
+    el("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!el("chat-send-btn").disabled) handleChatSend(); }
+    });
+    el("chat-mic-btn").addEventListener("click", () => toggleListening("chat"));
+    el("chat-send-btn").addEventListener("click", handleChatSend);
+
+    el("game-mic-btn").addEventListener("click", () => { if (!state.game.loading) toggleListening("game"); });
+    el("game-end-btn").addEventListener("click", endScenario);
+    el("game-start-btn").addEventListener("click", startScenario);
+    el("game-map-back-btn").addEventListener("click", () => { setGameScreen("levels"); renderGameLevels(); });
+    el("game-intro-back-btn").addEventListener("click", () => { setGameScreen("map"); renderGameTiles(); });
+    el("game-summary-back-btn").addEventListener("click", () => { setGameScreen("map"); renderGameTiles(); });
+    el("download-btn").addEventListener("click", () => {
+      const dateStr = new Date().toISOString().slice(0, 10);
+      downloadTextFile(`redpen-progress-${dateStr}.txt`, buildReportText());
+    });
+    el("print-btn").addEventListener("click", () => window.print());
+
+    el("settings-btn").addEventListener("click", () => openKeyModal(false));
+    el("key-close-btn").addEventListener("click", () => el("key-modal").classList.add("hidden"));
+    el("key-save-btn").addEventListener("click", () => {
+      const val = el("key-input").value.trim();
+      if (val) localStorage.setItem(GROQ_KEY_STORAGE, val);
+      el("key-modal").classList.add("hidden");
+      el("check-error-text").classList.add("hidden");
+    });
+    el("key-clear-btn").addEventListener("click", () => {
+      localStorage.removeItem(GROQ_KEY_STORAGE);
+      el("key-input").value = "";
+    });
+
+    if (!state.speechSupported) {
+      el("mic-btn").classList.add("hidden");
+      el("chat-mic-btn").classList.add("hidden");
+      el("unsupported-text").classList.remove("hidden");
+      el("game-mic-btn").classList.add("hidden");
+      el("game-hint-text").textContent = "Voice input isn't supported in this browser, so Game mode needs a browser with speech recognition (like Chrome) — try Talk mode instead.";
+    }
+  }
+
+  function init() {
+    loadProgressHistory();
+    loadTalkScore();
+    loadGameProgress();
+    setupSpeechRecognition();
+    bindEvents();
+    renderChat();
+    showView("input");
+  }
+
+  document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
